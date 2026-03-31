@@ -1,0 +1,191 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Happy 20th, Lujain!</title>
+  <style>
+    :root { --bg: #fff8f0; --accent: #ff6b81; --text: #333; }
+    body { 
+      margin: 0; 
+      font-family: system-ui, -apple-system, sans-serif; 
+      background: linear-gradient(180deg, var(--bg), #fff); 
+      color: var(--text); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      min-height: 100vh;
+    }
+    .card { 
+      width: 90%; 
+      max-width: 450px; 
+      background: #fff; 
+      border-radius: 18px; 
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+      padding: 30px; 
+      position: relative; 
+      overflow: hidden; 
+      text-align: center;
+    }
+    h1 { margin: 10px 0; font-size: 1.8rem; color: var(--accent); }
+    .lead { color: #666; margin-bottom: 20px; }
+    
+    #chaseArea { 
+      height: 250px; 
+      border-radius: 12px; 
+      background: #fff5f6; 
+      position: relative; 
+      overflow: hidden; 
+      border: 2px dashed #ffcad2;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loveBtn { 
+      padding: 12px 24px; 
+      border-radius: 50px; 
+      background: var(--accent); 
+      color: white; 
+      border: none; 
+      font-weight: bold;
+      cursor: pointer; 
+      position: absolute; 
+      transition: all 0.15s ease-out;
+      z-index: 10;
+    }
+
+    .hidden { display: none; }
+    
+    /* --- IMAGE STYLING --- */
+    .birthday-pic {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      border-radius: 15px;
+      margin: 15px 0;
+      border: 4px solid white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .message { 
+      padding: 20px; 
+      background: #fff; 
+      border-radius: 12px; 
+      margin-top: 10px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    
+    .btn-link {
+      display: inline-block;
+      margin: 10px 5px;
+      padding: 10px 20px;
+      background: var(--accent);
+      border-radius: 50px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    canvas { position: absolute; top:0; left:0; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <canvas id="confetti"></canvas>
+    
+    <h1>Happy 20th, Lujain!</h1>
+    <p class="lead">Catch the button for a surprise! 🎈</p>
+    
+    <div id="chaseArea">
+      <button id="loveBtn">Do you love me?</button>
+    </div>
+
+    <div id="after" class="hidden">
+      <div class="message">
+        <h3>Yay! You caught it! ❤️</h3>
+        
+        <img src="birthday-photo.jpeg" class="birthday-pic" alt="Birthday Surprise">
+        
+        <p>Happy Birthday! You're the best.</p>
+        <a href="https://www.youtube.com/watch?v=xPWnNFF-TAw" class="btn-link" target="_blank">🎵 Listen to Playlist</a>
+        <p style="font-size: 0.8rem; color: #999; margin-top: 10px;">— Love, Maryam</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const loveBtn = document.getElementById('loveBtn');
+  const chaseArea = document.getElementById('chaseArea');
+  const after = document.getElementById('after');
+  let attempts = 0;
+  let caught = false;
+
+  function moveButton(e) {
+    if (caught) return;
+    const areaRect = chaseArea.getBoundingClientRect();
+    const bRect = loveBtn.getBoundingClientRect();
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    const bx = bRect.left + bRect.width/2;
+    const by = bRect.top + bRect.height/2;
+    const dist = Math.sqrt((x-bx)**2 + (y-by)**2);
+
+    if (dist < 85) {
+      attempts++;
+      const maxX = areaRect.width - bRect.width;
+      const maxY = areaRect.height - bRect.height;
+      loveBtn.style.left = Math.random() * maxX + 'px';
+      loveBtn.style.top = Math.random() * maxY + 'px';
+    }
+
+    if (attempts > 7) { // Let her win after 7 tries
+       loveBtn.style.left = (areaRect.width/2 - bRect.width/2) + 'px';
+       loveBtn.style.top = (areaRect.height/2 - bRect.height/2) + 'px';
+    }
+  }
+
+  function win() {
+    caught = true;
+    document.getElementById('chaseArea').style.display = 'none';
+    document.querySelector('.lead').style.display = 'none';
+    after.classList.remove('hidden');
+    startConfetti();
+  }
+
+  loveBtn.addEventListener('click', win);
+  chaseArea.addEventListener('mousemove', moveButton);
+  chaseArea.addEventListener('touchmove', moveButton);
+
+  function startConfetti() {
+    const c = document.getElementById('confetti');
+    const ctx = c.getContext('2d');
+    c.width = c.parentElement.clientWidth;
+    c.height = c.parentElement.clientHeight;
+    const pieces = Array.from({length: 60}, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height - c.height,
+      s: Math.random() * 6 + 3,
+      c: `hsl(${Math.random()*360}, 80%, 60%)`,
+      v: Math.random() * 3 + 2
+    }));
+    function draw() {
+      ctx.clearRect(0,0,c.width,c.height);
+      pieces.forEach(p => {
+        p.y += p.v;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.s, p.s);
+        if(p.y > c.height) p.y = -10;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+
+</body>
+</html>
